@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jungle Run VR – Prototype</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+      canvas { display: block; image-rendering: pixelated; }
+      #help {
+        position: fixed; left: 12px; top: 12px; max-width: 360px;
+        font: 12px/1.4 monospace; color: #ececec; background: rgba(0,0,0,0.6);
+        padding: 8px 10px; pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="help">
+      <b>JUNGLE RUN VR – prototype</b><br />
+      Desktop: ↑/↓ or W/S move · Space jump (also grabs / releases the vine)<br />
+      K scanlines · V vignette · −/+ volume<br />
+      VR: left thumbstick move · right A jump · use the “Enter VR” button
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
