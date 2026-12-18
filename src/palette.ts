@@ -55,38 +55,48 @@ export function ntsc(hue: number, lum: number): number {
 }
 
 /**
- * Which palette entry each surface uses.
- * TODO(art): these assignments were picked by eye from the palette above for an
- * original jungle scene. They are guaranteed to be real palette entries, but they are
- * not sampled from any reference game. Replace the (hue, lum) pairs if you want
- * specific colours.
+ * Which palette entry each surface uses: ntsc(hue, lum).
+ *
+ * Chosen for this game's own jungle scene (not sampled from any other game), mainly by
+ * brightness contrast between things that sit next to each other during play, because hue
+ * alone reads poorly in a dim headset. Contrast ratios (WCAG formula) of the key pairs:
+ *   shadow on dirt 5.8, on pit floor 6.0, on water 3.1   (the main depth cue)
+ *   vine on sky 6.4, on canopy 2.7                        (must be easy to spot)
+ *   croc on water 3.6, gold bar on dirt 2.8-3.3           (hazard / pickup)
+ *   HUD text on canopy 4.1, on sky 9.7                    (readability)
+ *   trunk on sky 2.3, canopy on sky 2.4                   (backdrop layers)
+ * Weakest on purpose: dirt bands 1.9 and grass edge 1.5 (texture only, should stay quiet).
  */
 export const COLORS = {
-  sky: ntsc(12, 1),
+  // Backdrop: very dark jungle so trunks, vine and HUD stand out in front of it.
+  sky: ntsc(12, 0),
   canopy: ntsc(13, 2),
-  canopyDark: ntsc(12, 0),
-  trunk: ntsc(15, 1),
-  dirt: ntsc(1, 4),
-  dirtDark: ntsc(1, 3),
+  canopyDark: ntsc(12, 1),
+  trunk: ntsc(15, 2),
+  // The line: an orange-brown dirt track, dark enough that the yellow treasures pop.
+  dirt: ntsc(2, 3),
+  dirtDark: ntsc(2, 1),
   grass: ntsc(12, 4),
   jungleFloor: ntsc(12, 2),
   pitFloor: ntsc(15, 3),
   pitWall: ntsc(15, 1),
-  water: ntsc(10, 3),
+  // Mid blue: dark enough for the bright croc, light enough for the black shadow.
+  water: ntsc(9, 2),
   shadow: ntsc(0, 0),
-  vine: ntsc(13, 5), // light enough to stand out against the dark green backdrop
+  vine: ntsc(13, 5),
+  // Log: dark bark outline with a light body, so it reads against the dirt either way.
   logBark: ntsc(15, 1),
-  logLight: ntsc(15, 3),
-  logEnd: ntsc(15, 5),
-  croc: ntsc(12, 3),
-  crocDark: ntsc(12, 1),
-  crocMouth: ntsc(4, 3),
+  logLight: ntsc(15, 5),
+  logEnd: ntsc(15, 6),
+  croc: ntsc(12, 5),
+  crocDark: ntsc(12, 2),
+  crocMouth: ntsc(4, 4),
   white: ntsc(0, 7),
   gold: ntsc(1, 6),
   goldLight: ntsc(1, 7),
-  gem: ntsc(9, 5),
+  gem: ntsc(9, 6),
   hudText: ntsc(0, 7),
-  hudAccent: ntsc(1, 6),
+  hudAccent: ntsc(1, 7),
   black: ntsc(0, 0),
 } as const;
 
