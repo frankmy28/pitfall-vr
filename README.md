@@ -78,6 +78,7 @@ assets/         placeholder; sprites are generated from code (see assets/README.
 ## Design decisions
 
 - **One line, rig-based movement.** The camera sits in a "rig" group that the game moves along the track (world z = −track x). In VR the headset pose is applied on top of the rig through the `local-floor` reference space. Collisions use the rig position, not the head.
+- **Palette source.** `NTSC_PALETTE` is Stella's standard NTSC table (`PaletteHandler::ourNTSCPalette`). It was extracted from the Stella source by script and checked to be identical (commit and date are in `palette.ts`).
 - **Palette shader via a lookup table.** Every surface uses a custom `ShaderMaterial` that maps its colour to the nearest NTSC palette entry. A 64³ RGB→palette 3D texture does this in one texture fetch per pixel, instead of a 128-step loop per pixel (too slow at Quest 3 resolution). A unit test checks that the LUT maps every palette colour to itself. The shaders write sRGB bytes unchanged (`NoColorSpace`, no colour-space chunk). Three.js uses an `RGBA8` XR layer, so the headset gets the exact palette bytes.
 - **No alpha blending.** Blending would create colours that aren't in the palette. Soft shadows and the vignette use 4×4 ordered (Bayer) dithering instead.
 - **Flat ground, no fine textures.** A first version used 5 cm pixel tiles on the ground. They aliased into moiré stripes at grazing angles, which would shimmer in a headset. The ground now uses flat palette colours with large crosswise dirt bands, which also give a sense of speed.
@@ -102,7 +103,6 @@ Nothing else: no physics engine, no UI library, no audio library.
 
 ## Known limitations / open TODOs
 
-- **Palette values** (`src/palette.ts`, `TODO(verify)`): entered from the Stella emulator's NTSC table without an automated cross-check. Diff them once against Stella's source.
 - **Colour roles** (`COLORS` in `palette.ts`, `TODO(art)`): which palette entry each surface uses was picked by eye. They are real palette entries, but not sampled from a reference.
 - **Not yet tested on a Quest 3.** The controller mapping, comfort (especially the vine swing), performance and the self-signed HTTPS flow all still need checking on the headset.
 - Vine swinging moves the camera along an arc. It's the most intense motion in the game, and the vignette softens it. If it's too much, consider lowering `amplitude`/`period` in `LEVEL.vines`.
