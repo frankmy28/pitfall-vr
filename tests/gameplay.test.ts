@@ -142,12 +142,34 @@ describe('hazards', () => {
     expect(s.open).toBe(false);
     let opened = false;
     let snapped = false;
-    for (let t = 0; t < CROC_TIMING.closedTime + CROC_TIMING.openTime + 0.1; t += DT) {
+    for (let t = 0; t < CROC_TIMING.wakeGrace + CROC_TIMING.closedTime + CROC_TIMING.openTime + 0.1; t += DT) {
       if (updateCroc(s, 49, 46, DT)) snapped = true;
       opened ||= s.open;
     }
     expect(opened).toBe(true);
     expect(snapped).toBe(true);
+  });
+  it('a full-speed run with two well-timed jumps crosses the croc on the first try', () => {
+    const sw = LEVEL.swamps[0];
+    const e = env();
+    const croc = createCrocState();
+    // Arrive at full speed from outside the wake range, like a player running in.
+    const p = createPlayer(sw.crocX - CROC_TIMING.wakeRange - 3);
+    p.vx = CONFIG.player.maxSpeed;
+    let jumps = 0;
+    for (let t = 0; t < 10 && p.x < sw.end + 1; t += DT) {
+      // First jump half a metre before the edge, second one on the first frame on the head.
+      const takeoff = jumps === 0 && p.x >= sw.start - 0.5;
+      const onHead = jumps === 1 && p.mode === 'ground';
+      const jump = takeoff || onHead;
+      if (jump) jumps++;
+      updatePlayer(p, { move: 1, jump }, DT, e);
+      updateCroc(croc, sw.crocX, p.x, DT);
+      expect(crocBitesPlayer(croc, sw, p), `bitten at x=${p.x.toFixed(2)} t=${t.toFixed(2)}`).toBe(false);
+      expect(p.mode).not.toBe('falling');
+    }
+    expect(jumps).toBe(2);
+    expect(p.x).toBeGreaterThan(sw.end);
   });
   it('croc bites only an open mouth with the player on its head', () => {
     const sw = LEVEL.swamps[0];

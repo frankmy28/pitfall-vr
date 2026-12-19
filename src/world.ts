@@ -59,7 +59,8 @@ export interface LevelLayout {
 /**
  * Tuning notes:
  * - Running jump distance is maxSpeed * jumpDuration = 2.4 m, so the 3.8 m pit needs the vine,
- *   while the 1.5 m swamp gaps around the croc head can be jumped.
+ *   while the 1.3 m swamp gaps around the 1.4 m croc head can be jumped. Taking off anywhere in
+ *   the last 1.1 m before the swamp lands on the head at full speed.
  * - The vine tip reaches anchorX ± length*sin(amplitude) = ± 2.2 m, just past the pit edges (± 1.9 m).
  */
 export const LEVEL: LevelLayout = {
@@ -69,7 +70,7 @@ export const LEVEL: LevelLayout = {
   pitDepth: 1.5,
   waterLevel: -0.05,
   pits: [{ start: 30.1, end: 33.9 }],
-  swamps: [{ start: 47, end: 51, crocX: 49, crocHalfWidth: 0.5 }],
+  swamps: [{ start: 47, end: 51, crocX: 49, crocHalfWidth: 0.7 }],
   vines: [{ anchorX: 32, anchorY: 5.4, length: 4.2, amplitude: 0.55, period: 3.4, phase: 0 }],
   logs: [{ startX: 26, endX: 4, speed: 1.6, radius: 0.35 }],
   treasures: [

@@ -2,6 +2,8 @@
 
 import * as THREE from 'three';
 import { CONFIG } from './config';
+import { flatMaterial } from './materials';
+import { COLORS } from './palette';
 import { hitsObstacle } from './physics';
 import type { PlayerState } from './player';
 import { Billboard, CROC_CLOSED, CROC_HEAD_CENTER, CROC_OPEN, LOG_FRAMES, pixelTexture } from './sprites';
@@ -68,8 +70,16 @@ export class RollingLog {
 export const CROC_TIMING = {
   /** The croc only snaps when the player is this close (track distance). */
   wakeRange: 6,
-  openTime: 1.0,
-  closedTime: 1.6,
+  openTime: 0.9,
+  closedTime: 2.4,
+  /**
+   * Extra closed time right after waking. A player running in at full speed reaches the head
+   * about 2.1 s after waking and needs a moment to jump off again; without this bonus the
+   * natural run landed exactly in the first open phase.
+   */
+  wakeGrace: 1.0,
+  /** The head blinks red for this long before the mouth opens. */
+  warnTime: 0.6,
 } as const;
 
 export interface CrocState {
@@ -78,7 +88,12 @@ export interface CrocState {
 }
 
 export function createCrocState(): CrocState {
-  return { open: false, timer: CROC_TIMING.closedTime };
+  return { open: false, timer: CROC_TIMING.closedTime + CROC_TIMING.wakeGrace };
+}
+
+/** True in the last moments before the mouth opens. */
+export function crocWarning(s: CrocState): boolean {
+  return !s.open && s.timer <= CROC_TIMING.warnTime;
 }
 
 /** Advances the mouth cycle. Returns true on the frame the mouth snaps shut. */
@@ -87,7 +102,7 @@ export function updateCroc(s: CrocState, crocX: number, playerX: number, dt: num
   if (!awake) {
     const snapped = s.open;
     s.open = false;
-    s.timer = CROC_TIMING.closedTime;
+    s.timer = CROC_TIMING.closedTime + CROC_TIMING.wakeGrace;
     return snapped;
   }
   s.timer -= dt;
@@ -105,22 +120,40 @@ export function crocBitesPlayer(s: CrocState, def: SwampDef, p: PlayerState): bo
 export class Crocodile {
   readonly state = createCrocState();
   readonly billboard: Billboard;
+  /**
+   * Flat top of the head, spanning exactly the safe landing zone along the track. The camera-
+   * facing sprite alone cannot show how long the head is in the view direction, so without
+   * this slab the player had to guess where to land. Green = safe, blinking/red = danger.
+   */
+  private readonly head: THREE.Mesh;
+  private readonly safeMat = flatMaterial(COLORS.croc);
+  private readonly dangerMat = flatMaterial(COLORS.crocMouth);
+  private blink = 0;
 
   constructor(
     readonly def: SwampDef,
     scene: THREE.Scene,
+    trackWidth: number,
   ) {
     const tex = [pixelTexture('crocClosed', CROC_CLOSED), pixelTexture('crocOpen', CROC_OPEN)];
     this.billboard = new Billboard(tex, 2.4, 0.8, CROC_HEAD_CENTER);
     // Sprite bottom sits a little under the water line; the head top ends up ~0.3 m above it.
     this.billboard.object.position.set(0, -0.35, toZ(def.crocX));
     scene.add(this.billboard.object);
+
+    const thickness = 0.12;
+    this.head = new THREE.Mesh(new THREE.BoxGeometry(trackWidth, thickness, def.crocHalfWidth * 2), this.safeMat);
+    this.head.position.set(0, -thickness / 2, toZ(def.crocX));
+    scene.add(this.head);
   }
 
   /** Returns true when the jaws snap shut. */
   update(dt: number, playerX: number): boolean {
     const snapped = updateCroc(this.state, this.def.crocX, playerX, dt);
     this.billboard.setFrame(this.state.open ? 1 : 0);
+    this.blink += dt;
+    const flashing = crocWarning(this.state) && Math.floor(this.blink / 0.1) % 2 === 0;
+    this.head.material = this.state.open || flashing ? this.dangerMat : this.safeMat;
     return snapped;
   }
 

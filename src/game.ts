@@ -38,7 +38,7 @@ export class Game {
     private readonly audio: AudioEngine,
   ) {
     this.logs = world.level.logs.map((d) => new RollingLog(d, world.scene));
-    this.crocs = world.level.swamps.map((d) => new Crocodile(d, world.scene));
+    this.crocs = world.level.swamps.map((d) => new Crocodile(d, world.scene, world.level.trackWidth));
     this.world.billboards.push(...this.logs.map((l) => l.billboard), ...this.crocs.map((c) => c.billboard));
     this.env = {
       length: world.level.length,
